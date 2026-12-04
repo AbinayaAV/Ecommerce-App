@@ -2,7 +2,8 @@ E-Commerce SpringBoot application
 
 A Spring Boot microservices backend for an e-commerce store featuring four business services, Spring Cloud infrastructure, OAuth2/JWT security with Keycloak, event-driven messaging with Kafka, and an observability stack.
 
-Architecture
+#Architecture
+```mermaid
 flowchart LR
 Client["Client"] --> Gateway["API Gateway (:8080)"]
 Gateway --- Keycloak["Keycloak (OAuth2 / JWT)"]
@@ -28,6 +29,7 @@ Gateway --- Redis["Redis (Rate Limiting)"]
     Config -.-> ProductSvc
     Config -.-> OrderSvc
     Config -.-> NotifSvc
+```
 
    Eureka (service discovery)  ·  Config Server (central configuration)
 Services
