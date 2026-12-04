@@ -1,17 +1,33 @@
+E-Commerce SpringBoot application
+
 A Spring Boot microservices backend for an e-commerce store featuring four business services, Spring Cloud infrastructure, OAuth2/JWT security with Keycloak, event-driven messaging with Kafka, and an observability stack.
 
 Architecture
+flowchart LR
+Client["Client"] --> Gateway["API Gateway (:8080)"]
+Gateway --- Keycloak["Keycloak (OAuth2 / JWT)"]
+Gateway --- Redis["Redis (Rate Limiting)"]
 
-                    ┌──────────────┐
-   Client ───────▶  │ API Gateway  │ ── Keycloak (OAuth2 / JWT)
-                    │  (port 8080) │ ── Redis (rate limiting)
-                    └──────┬───────┘
-          ┌────────────────┼─────────────────┐
-          ▼                ▼                 ▼
-   ┌────────────┐   ┌─────────────┐   ┌─────────────┐
-   │User Service│   │Product Svc  │   │Order Service│──▶ Kafka ──▶ Notification Service
-   │  MongoDB   │   │ PostgreSQL  │   │ PostgreSQL  │
-   └────────────┘   └─────────────┘   └─────────────┘
+    Gateway --> UserSvc["User Service"]
+    Gateway --> ProductSvc["Product Service"]
+    Gateway --> OrderSvc["Order Service"]
+
+    UserSvc --- Mongo["MongoDB"]
+    ProductSvc --- PgProduct["PostgreSQL"]
+    OrderSvc --- PgOrder["PostgreSQL"]
+
+    OrderSvc --> Kafka["Kafka"] --> NotifSvc["Notification Service"]
+
+    Eureka["Eureka (Service Discovery)"] -.-> Gateway
+    Eureka -.-> UserSvc
+    Eureka -.-> ProductSvc
+    Eureka -.-> OrderSvc
+    Eureka -.-> NotifSvc
+    Config["Config Server"] -.-> Gateway
+    Config -.-> UserSvc
+    Config -.-> ProductSvc
+    Config -.-> OrderSvc
+    Config -.-> NotifSvc
 
    Eureka (service discovery)  ·  Config Server (central configuration)
 Services
